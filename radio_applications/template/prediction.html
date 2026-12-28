@@ -1,0 +1,156 @@
+{% extends 'Base.html' %}
+{% load static %}
+{% block main %}
+
+<style>
+  .inFormBackground {
+    justify-content: center;
+    align-items: center;
+    margin-top: 60px;
+    position: relative;
+    z-index: 1;
+  }
+  form.card {
+    width: 80%;
+    max-width: 780px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    border: 1px solid black;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+  .inputGroup { margin-bottom: 15px; }
+  label { font-size: 16px; font-weight: bold; color: #333; display:block; margin-bottom:8px; }
+  input[type="file"], input[type="text"] {
+    width: 95%; padding: 10px; border: 2px solid #ccc; border-radius: 4px; color: black;
+  }
+  .submitForm {
+    background-color: #0ce2d0; color: white; padding: 10px 20px; border: none; border-radius: 5px;
+    font-size: 16px; cursor: pointer; margin: 12px 6px;
+  }
+  .submitForm:hover { background-color: #45a049; }
+  .prediction { width: 90%; max-width: 1000px; margin: 20px auto; max-height: 450px; overflow:auto;
+                 background-color: aliceblue; padding: 15px; border-radius:10px; display:none; }
+  .prediction.show { display:block; }
+  .upload-hero-root { position: fixed; inset: 0; z-index: -9999; background-size: cover; background-position: center; background-repeat: no-repeat; transition: background-image 700ms ease-in-out; }
+  .upload-hero-overlay { position: fixed; inset: 0; z-index: -9998; background: rgba(0,0,0,0.55); }
+  table.metrics { width: auto; margin: 18px auto 40px auto; border-collapse: collapse; color: #000; }
+  table.metrics th, table.metrics td { padding: 8px 12px; border: 1px solid #ddd; }
+  table.metrics th { background:#0ce2d0; color:#fff; }
+</style>
+
+{% if show_background %}
+  <div id="uploadHeroRoot" class="upload-hero-root"></div>
+  <div class="upload-hero-overlay"></div>
+{% endif %}
+
+<div class="inFormBackground">
+
+  {% if messages %}
+    {% for message in messages %}
+      <p style="text-align:center; color:#d9534f">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+
+  {% if error %}
+    <p style="text-align:center; color:red">{{ error }}</p>
+  {% endif %}
+
+  {% if message %}
+    <p style="text-align:center; color:green; font-weight:bold">{{ message }}</p>
+  {% endif %}
+
+  {% if columns %}
+    <div style="text-align:center; margin-bottom:12px;">
+      <strong>Detected columns:</strong>
+      {% for c in columns %}
+        <span style="display:inline-block; margin:3px 6px; padding:4px 8px; background:#fff; border-radius:4px; border:1px solid #eee;">{{ c }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if upload %}
+    <form class="card" action="{% url 'upload' %}" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <h3 style="text-align:center;">Upload Dataset (CSV)</h3>
+      <div class="inputGroup">
+        <label>Choose dataset CSV</label>
+        <input type="file" name="file" accept=".csv" required>
+      </div>
+      <div style="text-align:center;">
+        <button type="submit" class="submitForm">Upload & Split</button>
+      </div>
+    </form>
+  {% endif %}
+
+  {% if split %}
+    <div class="prediction show">
+      <h5 style="text-align:center">Preview — First 10 Training Rows</h5>
+      {{ split|safe }}
+      <p style="text-align:center; font-weight:600;">Train: {{ train_shape }} | Test: {{ test_shape }}</p>
+    </div>
+  {% endif %}
+
+  {% if test %}
+    <form class="card" action="{% url 'predict' %}" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <h3 style="text-align:center;">Batch Prediction (CSV)</h3>
+      <div class="inputGroup">
+        <label>Choose test CSV</label>
+        <input type="file" name="test_file" accept=".csv" required>
+      </div>
+      <div style="text-align:center;">
+        <button class="submitForm">Predict</button>
+      </div>
+    </form>
+  {% endif %}
+
+  {% if predict %}
+    <div class="prediction show">
+      <h5 style="text-align:center;">Batch Prediction Results</h5>
+      {{ predict|safe }}
+    </div>
+  {% endif %}
+
+  {% if algorithm %}
+    <table class="metrics">
+      <thead><tr><th>{{ algorithm }}</th><th>Score</th></tr></thead>
+      <tbody>
+        <tr><td>Accuracy</td><td>{{ accuracy }}</td></tr>
+        <tr><td>Precision</td><td>{{ precision }}</td></tr>
+        <tr><td>Recall</td><td>{{ recall }}</td></tr>
+        <tr><td>F1 Score</td><td>{{ fscore }}</td></tr>
+      </tbody>
+    </table>
+    {% if chart_url %}
+      <div style="text-align:center; margin-bottom:40px;">
+        <img src="{{ chart_url }}" alt="performance chart" style="max-width:90%; border:1px solid #ccc; background:#fff; padding:8px;">
+      </div>
+    {% endif %}
+  {% endif %}
+
+</div>
+
+{% if show_background %}
+<script>
+(function() {
+  const bgImages = [
+    "https://sidekicktraining.com/uploads/best-practices-for-hybrid-live-learning.png",
+    "https://www.slidegeeks.com/media/catalog/product/cache/1280x720/B/a/Back_Propagation_Program_AI_Artificial_Intelligence_Ppt_Ideas_Topics_PDF_Slide_1.jpg",
+    "https://miro.medium.com/v2/resize:fit:975/1*MF5ZpgJgs8fLwsnKim0VmA.png"
+  ];
+  const hero = document.getElementById("uploadHeroRoot");
+  if (!hero) return;
+  function changeBackground() {
+    const i = Math.floor(Math.random()*bgImages.length);
+    hero.style.backgroundImage = `url("${bgImages[i]}")`;
+  }
+  changeBackground();
+  setInterval(changeBackground, 12000);
+})();
+</script>
+
+{% endif %}
+
+{% endblock %}
