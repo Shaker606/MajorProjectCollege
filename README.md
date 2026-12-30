@@ -56,31 +56,6 @@ Both models are used to classify URLs into the categories supported by the train
 | HTML, CSS | Frontend development |
 | SQLite | Database |
 
-## 📁 Project Structure
-
-MajorProjectCollege/
-│
-├── radio_applications/
-│   ├── application/
-│   │   ├── views.py
-│   │   ├── models.py
-│   │   └── ...
-│   │
-│   ├── model/
-│   ├── static/
-│   ├── template/
-│   ├── uploaded/
-│   ├── Phising_detection/
-│   ├── manage.py
-│   └── db.sqlite3
-│
-├── Untitled.ipynb
-├── README.md
-└── .gitignore
-
-
-*Note: This is an overview of the project structure. Some generated files and datasets may not be included in the GitHub repository.*
-
 ## ⚙️ Installation and Setup
 
 ### Prerequisites
